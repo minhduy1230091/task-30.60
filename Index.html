@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task 30.30 - Danh sách người dùng</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+</head>
+
+<body class="bg-light">
+    <div class="container mt-3">
+        <h3 class="text-center">Danh sách người dùng đăng ký</h3>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped" id="user-table">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Firstname</th>
+                        <th>Lastname</th>
+                        <th>Country</th>
+                        <th>Subject</th>
+                        <th>Customer Type</th>
+                        <th>Register Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const gBASE_URL = "https://user-api.onschoolbootcamp.edu.vn/users/";
+        // Thứ tự phải trùng với thứ tự các cột trong bảng
+        const gUSER_COLS = ["id", "firstname", "lastname", "country", "subject", "customerType", "registerStatus"];
+
+        $(document).ready(function () {
+            onPageLoading();
+
+            // Nút được tạo sau khi tải trang nên phải gán sự kiện qua bảng
+            $("#user-table").on("click", ".btn-edit", function () {
+                onBtnEditClick(this);
+            });
+            $("#user-table").on("click", ".btn-delete", function () {
+                onBtnDeleteClick(this);
+            });
+        });
+
+        // Khi tải trang: gọi API lấy danh sách users
+        function onPageLoading() {
+            $.ajax({
+                url: gBASE_URL,
+                type: "GET",
+                dataType: "json",
+                success: function (paramUsers) {
+                    console.log(paramUsers);
+                    loadDataToTable(paramUsers);
+                },
+                error: function (paramError) {
+                    console.log(paramError.status, paramError.responseText);
+                }
+            });
+        }
+
+        // Đổ dữ liệu vào bảng
+        function loadDataToTable(paramUsers) {
+            var vTableBody = $("#user-table tbody");
+            vTableBody.empty();
+
+            paramUsers.forEach(function (bUser) {
+                var bRow = $("<tr>");
+                gUSER_COLS.forEach(function (bCol) {
+                    // dùng .text() để dữ liệu người dùng nhập không bị chạy như HTML
+                    $("<td>").text(bUser[bCol]).appendTo(bRow);
+                });
+
+                var bActionCell = $("<td class='text-nowrap'>").appendTo(bRow);
+                $("<button class='btn btn-primary btn-sm btn-edit mr-1'>Sửa</button>")
+                    .attr("data-id", bUser.id)
+                    .appendTo(bActionCell);
+                $("<button class='btn btn-danger btn-sm btn-delete'>Xoá</button>")
+                    .attr("data-id", bUser.id)
+                    .appendTo(bActionCell);
+
+                vTableBody.append(bRow);
+            });
+        }
+
+        function onBtnEditClick(paramButton) {
+            var vId = $(paramButton).data("id");
+            console.log("Sửa - Id của user: " + vId);
+            // chuyển sang trang chi tiết, gửi kèm id trên URL
+            window.location.href = "updateUser.html?id=" + encodeURIComponent(vId);
+        }
+
+        function onBtnDeleteClick(paramButton) {
+            var vId = $(paramButton).data("id");
+            console.log("Xoá - Id của user: " + vId);
+        }
+    </script>
+</body>
+
+</html>

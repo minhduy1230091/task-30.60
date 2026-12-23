@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task 30.60 - Sửa User</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+</head>
+
+<body>
+    <div class="container mt-3" style="max-width: 500px;">
+        <h3>Chi tiết User</h3>
+
+        <div class="form-group row">
+            <label class="col-sm-4 col-form-label" for="inp-firstname">First name</label>
+            <div class="col-sm-8"><input type="text" class="form-control" id="inp-firstname"></div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-4 col-form-label" for="inp-lastname">Last name</label>
+            <div class="col-sm-8"><input type="text" class="form-control" id="inp-lastname"></div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-4 col-form-label" for="inp-subject">Subject</label>
+            <div class="col-sm-8"><input type="text" class="form-control" id="inp-subject"></div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-4 col-form-label" for="select-country">Country</label>
+            <div class="col-sm-8">
+                <select class="form-control" id="select-country">
+                    <option value="VN">Việt Nam</option>
+                    <option value="USA">USA</option>
+                    <option value="AUS">Australia</option>
+                    <option value="CAN">Canada</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-4 col-form-label" for="select-customer-type">Customer Type</label>
+            <div class="col-sm-8">
+                <select class="form-control" id="select-customer-type">
+                    <option value="standard">Standard</option>
+                    <option value="gold">Gold</option>
+                    <option value="premium">Premium</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-4 col-form-label" for="select-register-status">Register status</label>
+            <div class="col-sm-8">
+                <select class="form-control" id="select-register-status">
+                    <option value="new">New</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="denied">Denied</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-6"><button class="btn btn-success btn-block" id="btn-update">Update user</button></div>
+            <div class="col-6"><button class="btn btn-success btn-block" id="btn-cancel">Hủy bỏ</button></div>
+        </div>
+    </div>
+
+    <script>
+        const gBASE_URL = "https://user-api.onschoolbootcamp.edu.vn/users/";
+        // id của user lấy từ URL, ví dụ: updateUser.html?id=45
+        var gUserId = new URLSearchParams(window.location.search).get("id");
+
+        $(document).ready(function () {
+            onPageLoading();
+
+            $("#btn-update").on("click", function () {
+                onBtnUpdateClick();
+            });
+            $("#btn-cancel").on("click", function () {
+                window.location.href = "index.html";
+            });
+        });
+
+        function onPageLoading() {
+            // B1: thu thập dữ liệu (id đã lấy từ URL)
+            // B2: kiểm tra dữ liệu
+            if (!gUserId) {
+                alert("Không có id user. Hãy mở trang này bằng nút Sửa ở trang danh sách.");
+                return;
+            }
+            // B3: gọi API
+            $.ajax({
+                url: gBASE_URL + encodeURIComponent(gUserId),
+                type: "GET",
+                dataType: "json",
+                success: function (paramUser) {
+                    console.log(paramUser);
+                    // B4: hiển thị dữ liệu
+                    loadUserToForm(paramUser);
+                },
+                error: function (paramError) {
+                    console.log(paramError.status, paramError.responseText);
+                    alert("Không lấy được thông tin user " + gUserId);
+                }
+            });
+        }
+
+        // Xử lý nút Update user
+        function onBtnUpdateClick() {
+            // B1: thu thập dữ liệu
+            var vUser = {
+                firstname: $("#inp-firstname").val().trim(),
+                lastname: $("#inp-lastname").val().trim(),
+                subject: $("#inp-subject").val().trim(),
+                country: $("#select-country").val(),
+                customerType: $("#select-customer-type").val(),
+                registerStatus: $("#select-register-status").val()
+            };
+            // B2: kiểm tra dữ liệu
+            if (!validateUser(vUser)) {
+                return;
+            }
+            // B3: gọi API
+            $.ajax({
+                url: gBASE_URL + encodeURIComponent(gUserId),
+                type: "PUT",
+                contentType: "application/json;charset=UTF-8",
+                data: JSON.stringify(vUser),
+                dataType: "json",
+                success: handleUpdateSuccess,
+                error: handleUpdateError
+            });
+        }
+
+        function validateUser(paramUser) {
+            if (!gUserId) {
+                alert("Không có id user");
+                return false;
+            }
+            if (!paramUser.firstname) {
+                alert("Vui lòng nhập First name");
+                return false;
+            }
+            if (!paramUser.lastname) {
+                alert("Vui lòng nhập Last name");
+                return false;
+            }
+            if (!paramUser.subject) {
+                alert("Vui lòng nhập Subject");
+                return false;
+            }
+            return true;
+        }
+
+        // B4: hiển thị kết quả
+        function handleUpdateSuccess(paramResponse) {
+            console.log(paramResponse);
+            alert("Cập nhật user " + gUserId + " thành công");
+            window.location.href = "index.html";
+        }
+
+        function handleUpdateError(paramError) {
+            console.log(paramError.status, paramError.responseText);
+            alert("Cập nhật thất bại (mã lỗi " + paramError.status + ")");
+        }
+
+        function loadUserToForm(paramUser) {
+            $("#inp-firstname").val(paramUser.firstname);
+            $("#inp-lastname").val(paramUser.lastname);
+            $("#inp-subject").val(paramUser.subject);
+            setSelectValue("#select-country", paramUser.country);
+            setSelectValue("#select-customer-type", paramUser.customerType);
+            setSelectValue("#select-register-status", paramUser.registerStatus);
+        }
+
+        // Chọn option không phân biệt hoa thường.
+        // Dữ liệu lạ (vd "Japan") thì thêm option để vẫn hiển thị đúng.
+        function setSelectValue(paramSelector, paramValue) {
+            var vSelect = $(paramSelector);
+            var vValue = String(paramValue || "");
+            var vOption = vSelect.find("option").filter(function () {
+                return this.value.toLowerCase() === vValue.toLowerCase();
+            });
+
+            if (vOption.length > 0) {
+                vSelect.val(vOption.val());
+            } else {
+                $("<option>").val(vValue).text(vValue).appendTo(vSelect);
+                vSelect.val(vValue);
+            }
+        }
+    </script>
+</body>
+
+</html>
